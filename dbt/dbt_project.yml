@@ -1,0 +1,23 @@
+name: walmart_analytics
+version: "1.0.0"
+config-version: 2
+profile: walmart_databricks
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+analysis-paths: ["analyses"]
+snapshot-paths: ["snapshots"]
+clean-targets:
+  - target
+  - dbt_packages
+
+models:
+  walmart_analytics:
+    silver:
+      +schema: silver
+      +materialized: table
+    gold:
+      +schema: gold
+      +materialized: table

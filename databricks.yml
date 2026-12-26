@@ -1,0 +1,35 @@
+bundle:
+  name: walmart-databricks-pipeline
+
+include:
+  - resources/*.yml
+
+variables:
+  warehouse_id:
+    description: Existing SQL warehouse used by the Walmart dbt tasks.
+    default: f9d890c6d29386e0
+  postgres_host:
+    default: walmart-project-ymp0fw-pooler.db.enzonic.com
+  postgres_port:
+    default: "5432"
+  postgres_database:
+    default: main
+  postgres_schema:
+    default: public
+  postgres_secret_scope:
+    default: walmart-postgres
+  bronze_catalog:
+    default: workspace
+  bronze_schema:
+    default: bronze
+  dbt_catalog:
+    default: walmart_catalog
+  dbt_schema:
+    default: default
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      profile: walmart-dev

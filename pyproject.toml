@@ -1,0 +1,21 @@
+[project]
+name = "walmart-project"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Srishti Budholia", email = "srishtishereforgrowth@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "dbt-core>=1.10,<2.0",
+    "dbt-databricks>=1.10,<2.0",
+    "psycopg[binary]>=3.3.11",
+]
+
+[project.scripts]
+walmart-project = "walmart_project:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"

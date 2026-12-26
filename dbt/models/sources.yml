@@ -1,0 +1,66 @@
+version: 2
+
+sources:
+  - name: walmart_bronze
+    description: Full-copy source tables loaded from PostgreSQL with ingestion metadata.
+    database: workspace
+    schema: bronze
+    loaded_at_field: ingestion_timestamp
+    freshness:
+      warn_after: {count: 1, period: day}
+      error_after: {count: 2, period: day}
+    tables:
+      - name: customers
+        columns:
+          - name: customer_id
+            data_tests: [not_null, unique]
+      - name: employees
+        columns:
+          - name: employee_id
+            data_tests: [not_null, unique]
+          - name: store_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source("walmart_bronze", "stores")
+                    field: store_id
+      - name: order_items
+        columns:
+          - name: order_item_id
+            data_tests: [not_null, unique]
+          - name: order_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source("walmart_bronze", "orders")
+                    field: order_id
+          - name: product_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source("walmart_bronze", "products")
+                    field: product_id
+      - name: orders
+        columns:
+          - name: order_id
+            data_tests: [not_null, unique]
+          - name: customer_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source("walmart_bronze", "customers")
+                    field: customer_id
+          - name: store_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source("walmart_bronze", "stores")
+                    field: store_id
+      - name: products
+        columns:
+          - name: product_id
+            data_tests: [not_null, unique]
+      - name: stores
+        columns:
+          - name: store_id
+            data_tests: [not_null, unique]

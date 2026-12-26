@@ -1,0 +1,112 @@
+resources:
+  jobs:
+    walmart_ingestion:
+      name: Walmart PostgreSQL to Delta and dbt
+      performance_target: STANDARD
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      tags:
+        aidevkit_project: ai-dev-kit
+        project: walmart-data-engineering
+      environments:
+        - environment_key: spark_environment
+          spec:
+            environment_version: "4"
+            dependencies:
+              - "psycopg[binary]==3.3.11"
+        - environment_key: dbt_environment
+          spec:
+            environment_version: "4"
+            dependencies:
+              - "dbt-databricks==1.13.2"
+      tasks:
+        - task_key: postgres_connectivity
+          spark_python_task:
+            python_file: ../src/walmart_project/bronze_pipeline.py
+            parameters:
+              - --mode
+              - check
+              - --host
+              - ${var.postgres_host}
+              - --port
+              - ${var.postgres_port}
+              - --database
+              - ${var.postgres_database}
+              - --source-schema
+              - ${var.postgres_schema}
+              - --secret-scope
+              - ${var.postgres_secret_scope}
+          environment_key: spark_environment
+          max_retries: 1
+          min_retry_interval_millis: 30000
+        - task_key: bronze_ingestion
+          depends_on:
+            - task_key: postgres_connectivity
+          spark_python_task:
+            python_file: ../src/walmart_project/bronze_pipeline.py
+            parameters:
+              - --mode
+              - ingest
+              - --host
+              - ${var.postgres_host}
+              - --port
+              - ${var.postgres_port}
+              - --database
+              - ${var.postgres_database}
+              - --source-schema
+              - ${var.postgres_schema}
+              - --secret-scope
+              - ${var.postgres_secret_scope}
+              - --target-catalog
+              - ${var.bronze_catalog}
+              - --target-schema
+              - ${var.bronze_schema}
+          environment_key: spark_environment
+          max_retries: 1
+          min_retry_interval_millis: 30000
+        - task_key: dbt_silver
+          depends_on:
+            - task_key: bronze_ingestion
+          dbt_task:
+            commands:
+              - dbt deps --profiles-dir . --target job
+              - dbt run --profiles-dir . --target job --select path:models/silver
+            project_directory: ../dbt
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.dbt_catalog}
+            schema: ${var.dbt_schema}
+            source: WORKSPACE
+          environment_key: dbt_environment
+          max_retries: 1
+          min_retry_interval_millis: 30000
+        - task_key: dbt_gold
+          depends_on:
+            - task_key: dbt_silver
+          dbt_task:
+            commands:
+              - dbt deps --profiles-dir . --target job
+              - dbt run --profiles-dir . --target job --select path:models/gold
+            project_directory: ../dbt
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.dbt_catalog}
+            schema: ${var.dbt_schema}
+            source: WORKSPACE
+          environment_key: dbt_environment
+          max_retries: 1
+          min_retry_interval_millis: 30000
+        - task_key: dbt_tests
+          depends_on:
+            - task_key: dbt_gold
+          dbt_task:
+            commands:
+              - dbt deps --profiles-dir . --target job
+              - dbt test --profiles-dir . --target job
+            project_directory: ../dbt
+            warehouse_id: ${var.warehouse_id}
+            catalog: ${var.dbt_catalog}
+            schema: ${var.dbt_schema}
+            source: WORKSPACE
+          environment_key: dbt_environment
+          max_retries: 1
+          min_retry_interval_millis: 30000

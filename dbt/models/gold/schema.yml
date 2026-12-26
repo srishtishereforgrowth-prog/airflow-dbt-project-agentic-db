@@ -1,0 +1,96 @@
+version: 2
+
+models:
+  - name: mart_sales_obt
+    columns:
+      - name: order_item_id
+        data_tests: [not_null, unique]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref("dim_customers")
+                field: customer_id
+      - name: store_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref("dim_stores")
+                field: store_id
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref("dim_products")
+                field: product_id
+  - name: dim_customers
+    columns:
+      - name: customer_id
+        data_tests: [not_null, unique]
+  - name: dim_employees
+    columns:
+      - name: employee_id
+        data_tests: [not_null, unique]
+      - name: store_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref("dim_stores")
+                field: store_id
+  - name: dim_products
+    columns:
+      - name: product_id
+        data_tests: [not_null, unique]
+  - name: dim_stores
+    columns:
+      - name: store_id
+        data_tests: [not_null, unique]
+  - name: fct_orders
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref("dim_customers")
+                field: customer_id
+      - name: store_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref("dim_stores")
+                field: store_id
+  - name: fct_sales
+    columns:
+      - name: order_item_id
+        data_tests: [not_null, unique]
+      - name: product_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref("dim_products")
+                field: product_id
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref("dim_customers")
+                field: customer_id
+      - name: store_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref("dim_stores")
+                field: store_id
+  - name: mart_daily_store_sales
+    columns:
+      - name: order_date
+        data_tests: [not_null]
+      - name: store_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref("dim_stores")
+                field: store_id
