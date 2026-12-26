@@ -10,3 +10,11 @@ dist/
 dbt/target/
 dbt/logs/
 dbt/dbt_packages/
+
+airflow/logs/
+airflow/config/airflow.cfg
+.env
+.venv/
+__pycache__/
+dbt_packages/
+target/
